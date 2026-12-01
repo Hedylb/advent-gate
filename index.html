@@ -30,6 +30,23 @@
 </head>
 <body>
   <div class="loading" id="loading"><div><span>✦</span>OPENING THE GATE<span>✦</span></div></div>
+  <script>
+    // The calendar runs inside Google's frame, whose storage Safari wipes when the tab closes.
+    // It sends its saved name, scratched cards and guesses here, and this page keeps them (and hands them back on each visit).
+    window.addEventListener('message', function (e) {
+      var d = e.data || {}, host = '';
+      try { host = new URL(e.origin).hostname; } catch (x) { return; }
+      if (!/\.googleusercontent\.com$/.test(host) || typeof d.advent !== 'string') return;
+      try {
+        if (d.advent === 'hello') {
+          var items = {};
+          for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^advent-/.test(k)) items[k] = localStorage.getItem(k); }
+          e.source.postMessage({ advent: 'store', items: items }, e.origin);
+        } else if (d.advent === 'save' && /^advent-/.test(d.key)) localStorage.setItem(d.key, String(d.value));
+        else if (d.advent === 'remove' && /^advent-/.test(d.key)) localStorage.removeItem(d.key);
+      } catch (x) {}
+    });
+  </script>
   <iframe
     id="app"
     title="The Advent Gate"

@@ -42,6 +42,8 @@
           var items = {};
           for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^advent-/.test(k)) items[k] = localStorage.getItem(k); }
           e.source.postMessage({ advent: 'store', items: items }, e.origin);
+        } else if (d.advent === 'ready') {
+          document.getElementById('loading').classList.add('gone');
         } else if (d.advent === 'save' && /^advent-/.test(d.key)) localStorage.setItem(d.key, String(d.value));
         else if (d.advent === 'remove' && /^advent-/.test(d.key)) localStorage.removeItem(d.key);
       } catch (x) {}
@@ -53,8 +55,9 @@
     src="https://script.google.com/macros/s/AKfycbxAyfvnLwBgZ1TosPNBTA3t_nf2Ov55yYMsAIbEE_vF_Ig2uFdf4TWH15qkMncZTroE/exec"
     allow="clipboard-write"></iframe>
   <script>
+    // Normally the calendar says when it's fully drawn (see 'ready' above). Safety net in case it never does.
     document.getElementById('app').addEventListener('load', function () {
-      document.getElementById('loading').classList.add('gone');
+      setTimeout(function () { document.getElementById('loading').classList.add('gone'); }, 12000);
     });
   </script>
 </body>
